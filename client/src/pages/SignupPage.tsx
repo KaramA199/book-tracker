@@ -44,9 +44,9 @@ export function SignupPage() {
           <CardTitle>Create an account</CardTitle>
           <CardDescription>Start tracking what you read.</CardDescription>
         </CardHeader>
-        <form onSubmit={handleSubmit}>
+        <form onSubmit={handleSubmit} className="contents">
           <CardContent className="flex flex-col gap-5">
-            <div className="flex flex-col gap-2.5">
+            <div className="flex flex-col gap-3.5">
               <Label htmlFor="displayName">Name</Label>
               <Input
                 id="displayName"
@@ -55,7 +55,7 @@ export function SignupPage() {
                 onChange={(e) => setDisplayName(e.target.value)}
               />
             </div>
-            <div className="flex flex-col gap-2.5">
+            <div className="flex flex-col gap-3.5">
               <Label htmlFor="email">Email</Label>
               <Input
                 id="email"
@@ -66,7 +66,7 @@ export function SignupPage() {
                 onChange={(e) => setEmail(e.target.value)}
               />
             </div>
-            <div className="flex flex-col gap-2.5">
+            <div className="flex flex-col gap-3.5">
               <Label htmlFor="password">Password</Label>
               <Input
                 id="password"

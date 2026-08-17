@@ -100,11 +100,15 @@ export function ProfilePage() {
       </Card>
 
       <Card>
-        <form onSubmit={handleSaveName}>
+        {/* display:contents so this wrapper doesn't break Card's flex gap between its
+            "children" (Card's actual flex children become the form's children instead,
+            not Card's, once wrapped — contents removes the form's own box from layout
+            without affecting form semantics/submission). */}
+        <form onSubmit={handleSaveName} className="contents">
           <CardHeader>
             <CardTitle>Display name</CardTitle>
           </CardHeader>
-          <CardContent className="flex flex-col gap-2.5">
+          <CardContent className="flex flex-col gap-3.5">
             <Label htmlFor="displayName">Name</Label>
             <Input id="displayName" value={displayName} onChange={(e) => setDisplayName(e.target.value)} />
           </CardContent>

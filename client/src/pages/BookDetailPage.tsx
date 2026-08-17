@@ -102,7 +102,7 @@ export function BookDetailPage() {
             </p>
           </div>
 
-          <div className="flex flex-col gap-2.5">
+          <div className="flex flex-col gap-3.5">
             <Label>Shelf status</Label>
             <Select
               value={entry.shelfStatus}
@@ -122,12 +122,12 @@ export function BookDetailPage() {
             </Select>
           </div>
 
-          <div className="flex flex-col gap-2.5">
+          <div className="flex flex-col gap-3.5">
             <Label>Rating</Label>
             <RatingStars value={entry.rating} onChange={(rating) => save({ rating })} />
           </div>
 
-          <div className="flex flex-col gap-2.5">
+          <div className="flex flex-col gap-3.5">
             <Label htmlFor="notes">Notes</Label>
             <Textarea
               id="notes"
@@ -141,13 +141,13 @@ export function BookDetailPage() {
           </div>
 
           <div className="grid grid-cols-2 gap-5">
-            <div className="flex flex-col gap-2.5">
+            <div className="flex flex-col gap-3.5">
               <Label>Date added</Label>
               <p className="text-sm text-muted-foreground">
                 {new Date(entry.dateAdded).toLocaleDateString()}
               </p>
             </div>
-            <div className="flex flex-col gap-2.5">
+            <div className="flex flex-col gap-3.5">
               <Label htmlFor="dateFinished">Date finished</Label>
               <Input
                 id="dateFinished"

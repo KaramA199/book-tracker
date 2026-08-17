@@ -51,20 +51,20 @@ export function CustomBookForm({ onCreated }: { onCreated: (entry: BookEntry) =>
           Only you can see this — it won't appear in anyone else's search or library.
         </DialogDescription>
       </DialogHeader>
-      <div className="flex flex-col gap-3 py-4">
-        <div className="flex flex-col gap-1.5">
+      <div className="flex flex-col gap-4 py-4">
+        <div className="flex flex-col gap-3.5">
           <Label htmlFor="custom-title">Title</Label>
           <Input id="custom-title" required value={title} onChange={(e) => setTitle(e.target.value)} />
         </div>
-        <div className="flex flex-col gap-1.5">
+        <div className="flex flex-col gap-3.5">
           <Label htmlFor="custom-author">Author</Label>
           <Input id="custom-author" value={author} onChange={(e) => setAuthor(e.target.value)} />
         </div>
-        <div className="flex flex-col gap-1.5">
+        <div className="flex flex-col gap-3.5">
           <Label htmlFor="custom-genre">Genre</Label>
           <Input id="custom-genre" value={genre} onChange={(e) => setGenre(e.target.value)} />
         </div>
-        <div className="flex flex-col gap-1.5">
+        <div className="flex flex-col gap-3.5">
           <Label htmlFor="custom-thumbnail">Cover image</Label>
           <Input
             id="custom-thumbnail"
