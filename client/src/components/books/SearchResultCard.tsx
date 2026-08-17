@@ -8,17 +8,28 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { SHELF_LABELS, SHELF_STATUSES } from "@/lib/shelf";
+import { STATUS_DOT_CLASSES } from "./ShelfBadge";
+import { cn } from "@/lib/utils";
 import type { OpenLibraryResult, ShelfStatus } from "@/types";
 
 interface SearchResultCardProps {
   result: OpenLibraryResult;
   added: boolean;
   onAdd: (shelfStatus: ShelfStatus) => void;
+  index?: number;
 }
 
-export function SearchResultCard({ result, added, onAdd }: SearchResultCardProps) {
+const STAGGER_STEP_MS = 25;
+const STAGGER_CAP_MS = 300;
+
+export function SearchResultCard({ result, added, onAdd, index = 0 }: SearchResultCardProps) {
+  const delay = Math.min(index * STAGGER_STEP_MS, STAGGER_CAP_MS);
+
   return (
-    <Card className="h-full gap-0 overflow-hidden p-0">
+    <Card
+      className="h-full origin-center gap-0 overflow-hidden p-0 animate-card-enter transition-all duration-300 hover:scale-[1.03] hover:shadow-lg hover:shadow-primary/25"
+      style={{ animationDelay: `${delay}ms` }}
+    >
       <div className="flex aspect-[2/3] items-center justify-center bg-muted">
         {result.coverUrl ? (
           <img src={result.coverUrl} alt={result.title} className="size-full object-cover" />
@@ -34,7 +45,12 @@ export function SearchResultCard({ result, added, onAdd }: SearchResultCardProps
         </div>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button size="sm" variant={added ? "secondary" : "default"} disabled={added} className="w-full">
+            <Button
+              size="sm"
+              variant={added ? "secondary" : "default"}
+              disabled={added}
+              className={cn("w-full", !added && "glow-border")}
+            >
               <Plus />
               {added ? "Added" : "Add to library"}
             </Button>
@@ -42,6 +58,7 @@ export function SearchResultCard({ result, added, onAdd }: SearchResultCardProps
           <DropdownMenuContent align="start">
             {SHELF_STATUSES.map((status) => (
               <DropdownMenuItem key={status} onSelect={() => onAdd(status)}>
+                <span className={cn("size-2 rounded-full", STATUS_DOT_CLASSES[status])} />
                 {SHELF_LABELS[status]}
               </DropdownMenuItem>
             ))}

@@ -45,6 +45,9 @@
     --color-card: var(--card);
     --color-foreground: var(--foreground);
     --color-background: var(--background);
+    --color-status-want: var(--status-want);
+    --color-status-reading: var(--status-reading);
+    --color-status-finished: var(--status-finished);
     --radius-sm: calc(var(--radius) * 0.6);
     --radius-md: calc(var(--radius) * 0.8);
     --radius-lg: var(--radius);
@@ -71,9 +74,12 @@
     --accent: oklch(0.93 0.02 205);
     --accent-foreground: oklch(0.25 0.03 210);
     --destructive: oklch(0.577 0.245 27.325);
-    --border: oklch(0.88 0.006 240);
-    --input: oklch(0.88 0.006 240);
+    --border: oklch(0.82 0.008 240);
+    --input: oklch(0.82 0.008 240);
     --ring: oklch(0.65 0.12 210);
+    --status-want: oklch(0.62 0.16 70);
+    --status-reading: oklch(0.55 0.18 255);
+    --status-finished: oklch(0.55 0.15 145);
     --chart-1: oklch(0.87 0 0);
     --chart-2: oklch(0.556 0 0);
     --chart-3: oklch(0.439 0 0);
@@ -106,9 +112,12 @@
     --accent: oklch(0.28 0.03 205);
     --accent-foreground: oklch(0.92 0.02 200);
     --destructive: oklch(0.704 0.191 22.216);
-    --border: oklch(1 0 0 / 10%);
-    --input: oklch(1 0 0 / 15%);
+    --border: oklch(1 0 0 / 14%);
+    --input: oklch(1 0 0 / 20%);
     --ring: oklch(0.7 0.13 200);
+    --status-want: oklch(0.78 0.14 75);
+    --status-reading: oklch(0.72 0.15 255);
+    --status-finished: oklch(0.72 0.14 145);
     --chart-1: oklch(0.87 0 0);
     --chart-2: oklch(0.556 0 0);
     --chart-3: oklch(0.439 0 0);
@@ -153,18 +162,76 @@
     }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  ::view-transition-old(root),
-  ::view-transition-new(root) {
-    animation-duration: 0.22s;
-    animation-timing-function: ease-in-out;
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
   }
 }
 
+/* backwards, not both/forwards: holds the "from" state during animation-delay (avoids a flash
+   of the unanimated element before it starts) but releases transform/opacity back to normal
+   cascade once done — "both" would leave the animation permanently owning those properties,
+   silently blocking any hover transition on the same element from ever taking effect. */
+.animate-page-enter {
+  animation: page-enter 320ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+@keyframes card-enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-card-enter {
+  animation: card-enter 380ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+/* Looping conic-gradient glow that sweeps around the element's border on hover. */
+@keyframes spin-border {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.glow-border {
+  position: relative;
+  isolation: isolate;
+}
+
+.glow-border::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  z-index: -1;
+  background: conic-gradient(from 0deg, transparent 0%, var(--ring) 15%, transparent 35%);
+  opacity: 0;
+  animation: spin-border 1.6s linear infinite;
+  animation-play-state: paused;
+  transition: opacity 250ms ease;
+}
+
+.glow-border:hover::before {
+  opacity: 1;
+  animation-play-state: running;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
-    animation: none !important;
+  .animate-page-enter,
+  .animate-card-enter {
+    animation: none;
+  }
+  .glow-border::before {
+    animation: none;
   }
 }

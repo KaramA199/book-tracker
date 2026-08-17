@@ -2,14 +2,21 @@ import { Link } from "react-router-dom";
 import { BookOpen } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { ShelfBadge } from "./ShelfBadge";
+import { SHELF_HOVER_SHADOW } from "@/lib/shelf";
+import { cn } from "@/lib/utils";
 import type { BookEntry } from "@/types";
 
 export function BookCard({ entry }: { entry: BookEntry }) {
   const cover = entry.book.covers.find((c) => c.isPrimary) ?? entry.book.covers[0];
 
   return (
-    <Link to={`/books/${entry.id}`} viewTransition>
-      <Card className="h-full gap-0 overflow-hidden p-0 transition-shadow hover:shadow-md">
+    <Link to={`/books/${entry.id}`}>
+      <Card
+        className={cn(
+          "h-full gap-0 overflow-hidden p-0 transition-shadow duration-300",
+          SHELF_HOVER_SHADOW[entry.shelfStatus],
+        )}
+      >
         <div className="flex aspect-[2/3] items-center justify-center bg-muted">
           {cover ? (
             <img src={cover.url} alt={entry.book.title} className="size-full object-cover" />

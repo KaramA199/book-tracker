@@ -29,7 +29,7 @@ export function SignupPage() {
     setIsSubmitting(true);
     try {
       await signup(email, password, displayName.trim() || undefined);
-      navigate("/library", { viewTransition: true });
+      navigate("/library");
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Something went wrong");
     } finally {
@@ -38,7 +38,7 @@ export function SignupPage() {
   }
 
   return (
-    <div className="flex min-h-svh items-center justify-center bg-background p-4">
+    <div className="flex min-h-svh items-center justify-center bg-background p-4 animate-page-enter">
       <Card className="w-full max-w-sm">
         <CardHeader>
           <CardTitle>Create an account</CardTitle>
@@ -87,7 +87,7 @@ export function SignupPage() {
             </Button>
             <p className="text-sm text-muted-foreground">
               Already have an account?{" "}
-              <Link to="/login" viewTransition className="text-foreground underline underline-offset-4">
+              <Link to="/login" className="text-foreground underline underline-offset-4">
                 Log in
               </Link>
             </p>

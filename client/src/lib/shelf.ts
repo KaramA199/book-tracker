@@ -7,3 +7,10 @@ export const SHELF_LABELS: Record<ShelfStatus, string> = {
   READING: "Reading",
   FINISHED: "Finished",
 };
+
+// Same shadow shape everywhere, only the color changes per shelf status.
+export const SHELF_HOVER_SHADOW: Record<ShelfStatus, string> = {
+  WANT_TO_READ: "hover:shadow-lg hover:shadow-status-want/25",
+  READING: "hover:shadow-lg hover:shadow-status-reading/25",
+  FINISHED: "hover:shadow-lg hover:shadow-status-finished/25",
+};

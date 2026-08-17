@@ -55,8 +55,7 @@ export function LibraryPage() {
             <>
               Nothing here yet — why not try{" "}
               <Link
-                to={`/search?q=${encodeURIComponent(suggestion)}`}
-                viewTransition
+                to={`/browse?q=${encodeURIComponent(suggestion)}`}
                 className="text-foreground underline underline-offset-4"
               >
                 {suggestion}

@@ -28,7 +28,7 @@ export function LoginPage() {
     setIsSubmitting(true);
     try {
       await login(email, password);
-      navigate("/library", { viewTransition: true });
+      navigate("/library");
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Something went wrong");
     } finally {
@@ -37,7 +37,7 @@ export function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-svh items-center justify-center bg-background p-4">
+    <div className="flex min-h-svh items-center justify-center bg-background p-4 animate-page-enter">
       <Card className="w-full max-w-sm">
         <CardHeader>
           <CardTitle>Log in</CardTitle>
@@ -75,7 +75,7 @@ export function LoginPage() {
             </Button>
             <p className="text-sm text-muted-foreground">
               No account?{" "}
-              <Link to="/signup" viewTransition className="text-foreground underline underline-offset-4">
+              <Link to="/signup" className="text-foreground underline underline-offset-4">
                 Sign up
               </Link>
             </p>

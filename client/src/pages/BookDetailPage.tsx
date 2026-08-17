@@ -19,9 +19,11 @@ import {
 } from "@/components/ui/dialog";
 import { CoverGallery } from "@/components/books/CoverGallery";
 import { RatingStars } from "@/components/books/RatingStars";
+import { STATUS_DOT_CLASSES } from "@/components/books/ShelfBadge";
 import * as booksApi from "@/api/books";
 import { ApiError } from "@/api/client";
 import { SHELF_LABELS, SHELF_STATUSES } from "@/lib/shelf";
+import { cn } from "@/lib/utils";
 import type { BookEntry, ShelfStatus } from "@/types";
 
 export function BookDetailPage() {
@@ -43,7 +45,7 @@ export function BookDetailPage() {
       })
       .catch((err) => {
         toast.error(err instanceof ApiError ? err.message : "Couldn't load that book");
-        navigate("/library", { viewTransition: true });
+        navigate("/library");
       })
       .finally(() => setIsLoading(false));
   }, [id, navigate]);
@@ -63,7 +65,7 @@ export function BookDetailPage() {
     try {
       await booksApi.deleteEntry(entry.id);
       toast.success("Removed from your library");
-      navigate("/library", { viewTransition: true });
+      navigate("/library");
     } catch (err) {
       toast.error(err instanceof ApiError ? err.message : "Couldn't delete that book");
       setDeleteOpen(false);
@@ -82,7 +84,7 @@ export function BookDetailPage() {
         variant="ghost"
         size="sm"
         className="w-fit"
-        onClick={() => navigate("/library", { viewTransition: true })}
+        onClick={() => navigate("/library")}
       >
         <ArrowLeft />
         Back to library
@@ -112,6 +114,7 @@ export function BookDetailPage() {
               <SelectContent>
                 {SHELF_STATUSES.map((status) => (
                   <SelectItem key={status} value={status}>
+                    <span className={cn("size-2 rounded-full", STATUS_DOT_CLASSES[status])} />
                     {SHELF_LABELS[status]}
                   </SelectItem>
                 ))}

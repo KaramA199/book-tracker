@@ -4,7 +4,7 @@ import { AppShell } from "@/components/layout/AppShell";
 import { ProtectedRoute } from "@/routes/ProtectedRoute";
 import { LoginPage } from "@/pages/LoginPage";
 import { SignupPage } from "@/pages/SignupPage";
-import { SearchPage } from "@/pages/SearchPage";
+import { BrowsePage } from "@/pages/BrowsePage";
 import { LibraryPage } from "@/pages/LibraryPage";
 import { BookDetailPage } from "@/pages/BookDetailPage";
 import { StatsPage } from "@/pages/StatsPage";
@@ -20,7 +20,7 @@ function App() {
         <Route element={<ProtectedRoute />}>
           <Route element={<AppShell />}>
             <Route path="/library" element={<LibraryPage />} />
-            <Route path="/search" element={<SearchPage />} />
+            <Route path="/browse" element={<BrowsePage />} />
             <Route path="/books/:id" element={<BookDetailPage />} />
             <Route path="/stats" element={<StatsPage />} />
             <Route path="/profile" element={<ProfilePage />} />

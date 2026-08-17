@@ -1,19 +1,23 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Search as SearchIcon, Loader2, PlusCircle, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { SearchResultCard } from "@/components/books/SearchResultCard";
 import { CustomBookForm } from "@/components/books/CustomBookForm";
+import { Pagination } from "@/components/books/Pagination";
 import * as booksApi from "@/api/books";
 import { ApiError } from "@/api/client";
 import type { OpenLibraryResult, ShelfStatus } from "@/types";
 
 const SEARCH_DEBOUNCE_MS = 350;
+const PAGE_SIZE = 25;
+const ALL = "ALL";
 
-export function SearchPage() {
+export function BrowsePage() {
   const [searchParams] = useSearchParams();
   const [query, setQuery] = useState(() => searchParams.get("q") ?? "");
   const [trending, setTrending] = useState<OpenLibraryResult[]>([]);
@@ -21,6 +25,9 @@ export function SearchPage() {
   const [isSearching, setIsSearching] = useState(false);
   const [addedKeys, setAddedKeys] = useState<Set<string>>(new Set());
   const [customOpen, setCustomOpen] = useState(false);
+  const [yearFilter, setYearFilter] = useState(ALL);
+  const [genreFilter, setGenreFilter] = useState(ALL);
+  const [page, setPage] = useState(1);
   const requestIdRef = useRef(0);
 
   useEffect(() => {
@@ -58,6 +65,54 @@ export function SearchPage() {
     return () => clearTimeout(timer);
   }, [query]);
 
+  const showingTrending = query.trim().length === 0;
+  const allResults = showingTrending ? trending : results;
+
+  const availableYears = useMemo(() => {
+    const years = new Set<number>();
+    for (const r of allResults) if (r.publishYear) years.add(r.publishYear);
+    return [...years].sort((a, b) => b - a);
+  }, [allResults]);
+
+  const availableGenres = useMemo(() => {
+    const genres = new Set<string>();
+    for (const r of allResults) if (r.genre) genres.add(r.genre);
+    return [...genres].sort();
+  }, [allResults]);
+
+  const filtered = useMemo(
+    () =>
+      allResults.filter((r) => {
+        if (yearFilter !== ALL && String(r.publishYear) !== yearFilter) return false;
+        if (genreFilter !== ALL && r.genre !== genreFilter) return false;
+        return true;
+      }),
+    [allResults, yearFilter, genreFilter],
+  );
+
+  const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const pageItems = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+
+  function handleQueryChange(value: string) {
+    setQuery(value);
+    setPage(1);
+  }
+
+  function handleYearFilterChange(value: string) {
+    setYearFilter(value);
+    setPage(1);
+  }
+
+  function handleGenreFilterChange(value: string) {
+    setGenreFilter(value);
+    setPage(1);
+  }
+
+  function handlePageChange(next: number) {
+    setPage(next);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
   async function handleAdd(result: OpenLibraryResult, shelfStatus: ShelfStatus) {
     try {
       await booksApi.addBook({
@@ -81,13 +136,12 @@ export function SearchPage() {
     }
   }
 
-  const showingTrending = query.trim().length === 0;
-  const displayed = showingTrending ? trending : results;
-
   return (
     <div className="flex flex-col gap-8">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="relative max-w-md flex-1">
+      <h1 className="text-2xl font-semibold text-foreground">Browse</h1>
+
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="relative min-w-[200px] max-w-md flex-1">
           {isSearching ? (
             <Loader2 className="absolute top-1/2 left-3 size-4 -translate-y-1/2 animate-spin text-muted-foreground" />
           ) : (
@@ -96,14 +150,42 @@ export function SearchPage() {
           <Input
             placeholder="Search by title or author…"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => handleQueryChange(e.target.value)}
             className="pl-9"
           />
         </div>
 
+        <Select value={yearFilter} onValueChange={handleYearFilterChange}>
+          <SelectTrigger className="w-36">
+            <SelectValue placeholder="All years" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value={ALL}>All years</SelectItem>
+            {availableYears.map((year) => (
+              <SelectItem key={year} value={String(year)}>
+                {year}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+
+        <Select value={genreFilter} onValueChange={handleGenreFilterChange}>
+          <SelectTrigger className="w-44">
+            <SelectValue placeholder="All genres" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value={ALL}>All genres</SelectItem>
+            {availableGenres.map((genre) => (
+              <SelectItem key={genre} value={genre}>
+                {genre}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+
         <Dialog open={customOpen} onOpenChange={setCustomOpen}>
           <DialogTrigger asChild>
-            <Button variant="outline">
+            <Button variant="outline" className="ml-auto">
               <PlusCircle />
               Can't find it? Add your own
             </Button>
@@ -131,16 +213,23 @@ export function SearchPage() {
         </p>
       )}
 
+      {allResults.length > 0 && filtered.length === 0 && (
+        <p className="text-sm text-muted-foreground">No books match these filters.</p>
+      )}
+
       <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
-        {displayed.map((result) => (
+        {pageItems.map((result, i) => (
           <SearchResultCard
             key={result.olKey}
             result={result}
+            index={i}
             added={addedKeys.has(result.olKey)}
             onAdd={(shelfStatus) => handleAdd(result, shelfStatus)}
           />
         ))}
       </div>
+
+      {pageCount > 1 && <Pagination page={page} pageCount={pageCount} onChange={handlePageChange} />}
     </div>
   );
 }
