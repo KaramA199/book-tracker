@@ -5,7 +5,9 @@ export function getMe(): Promise<User> {
   return apiFetch<User>("/api/users/me");
 }
 
-export function updateMe(data: { displayName?: string; themePreference?: string }): Promise<User> {
+export function updateMe(
+  data: { displayName?: string; themePreference?: string; fontPreference?: string },
+): Promise<User> {
   return apiFetch<User>("/api/users/me", { method: "PATCH", body: data });
 }
 

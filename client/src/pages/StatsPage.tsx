@@ -33,10 +33,10 @@ export function StatsPage() {
   if (!stats) return null;
 
   return (
-    <div className="flex flex-col gap-6">
-      <h1 className="text-xl font-semibold text-foreground">Stats</h1>
+    <div className="flex flex-col gap-8">
+      <h1 className="text-2xl font-semibold text-foreground">Stats</h1>
 
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-5 sm:grid-cols-4">
         <StatTile label="Books read" value={stats.totalRead} />
         <StatTile
           label="Average rating"
@@ -46,7 +46,7 @@ export function StatsPage() {
         <StatTile label="Genres" value={stats.genreBreakdown.length} />
       </div>
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
         <Card>
           <CardHeader>
             <CardTitle>Read per year</CardTitle>
@@ -54,7 +54,7 @@ export function StatsPage() {
           <CardContent>
             <BarBreakdown
               items={stats.readPerYear.map((r) => ({ label: String(r.year), count: r.count }))}
-              emptyText="Finish a book to see this fill in."
+              emptyText="Finish a book and this fills itself in."
             />
           </CardContent>
         </Card>
@@ -66,7 +66,7 @@ export function StatsPage() {
           <CardContent>
             <BarBreakdown
               items={stats.readPerMonth.map((r) => ({ label: formatMonth(r.yearMonth), count: r.count }))}
-              emptyText="Finish a book to see this fill in."
+              emptyText="One month at a time. Nothing yet."
             />
           </CardContent>
         </Card>
@@ -78,7 +78,7 @@ export function StatsPage() {
           <CardContent>
             <BarBreakdown
               items={stats.genreBreakdown.map((g) => ({ label: g.genre, count: g.count }))}
-              emptyText="Add some books to see this fill in."
+              emptyText="Add some books and we'll figure out your taste."
             />
           </CardContent>
         </Card>

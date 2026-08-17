@@ -9,8 +9,10 @@ import { Card, CardHeader, CardTitle, CardContent, CardFooter } from "@/componen
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useAuth } from "@/context/AuthContext";
 import { useTheme } from "@/context/ThemeContext";
+import { useFont } from "@/context/FontContext";
 import * as usersApi from "@/api/users";
 import { ApiError } from "@/api/client";
+import { FONT_OPTIONS } from "@/lib/fonts";
 
 const THEME_OPTIONS = [
   { value: "system", label: "Match system" },
@@ -21,6 +23,7 @@ const THEME_OPTIONS = [
 export function ProfilePage() {
   const { user, setUser } = useAuth();
   const { theme, setTheme } = useTheme();
+  const { font, setFont } = useFont();
   const [displayName, setDisplayName] = useState(user?.displayName ?? "");
   const [isSavingName, setIsSavingName] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
@@ -61,19 +64,19 @@ export function ProfilePage() {
   }
 
   return (
-    <div className="flex max-w-lg flex-col gap-6">
-      <h1 className="text-xl font-semibold text-foreground">Profile</h1>
+    <div className="flex max-w-lg flex-col gap-8">
+      <h1 className="text-2xl font-semibold text-foreground">Profile</h1>
 
       <Card>
         <CardHeader>
           <CardTitle>Avatar</CardTitle>
         </CardHeader>
-        <CardContent className="flex items-center gap-4">
+        <CardContent className="flex items-center gap-5">
           <Avatar size="lg">
             <AvatarImage src={user.avatarUrl ?? undefined} alt={user.displayName ?? user.email} />
             <AvatarFallback>{initials}</AvatarFallback>
           </Avatar>
-          <div>
+          <div className="flex flex-col gap-2">
             <Button
               type="button"
               variant="outline"
@@ -91,7 +94,7 @@ export function ProfilePage() {
               className="hidden"
               onChange={handleAvatarChange}
             />
-            <p className="mt-1 text-xs text-muted-foreground">JPEG, PNG, or WebP. Up to 2MB.</p>
+            <p className="text-xs text-muted-foreground">JPEG, PNG, or WebP. Up to 2MB.</p>
           </div>
         </CardContent>
       </Card>
@@ -101,7 +104,7 @@ export function ProfilePage() {
           <CardHeader>
             <CardTitle>Display name</CardTitle>
           </CardHeader>
-          <CardContent className="flex flex-col gap-1.5">
+          <CardContent className="flex flex-col gap-2.5">
             <Label htmlFor="displayName">Name</Label>
             <Input id="displayName" value={displayName} onChange={(e) => setDisplayName(e.target.value)} />
           </CardContent>
@@ -125,6 +128,26 @@ export function ProfilePage() {
             <SelectContent>
               {THEME_OPTIONS.map((opt) => (
                 <SelectItem key={opt.value} value={opt.value}>
+                  {opt.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Font</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <Select value={font} onValueChange={setFont}>
+            <SelectTrigger className="w-48">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {FONT_OPTIONS.map((opt) => (
+                <SelectItem key={opt.value} value={opt.value} style={{ fontFamily: opt.previewFamily }}>
                   {opt.label}
                 </SelectItem>
               ))}

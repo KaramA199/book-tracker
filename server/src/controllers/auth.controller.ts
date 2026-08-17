@@ -13,6 +13,7 @@ function toPublicUser(user: {
   displayName: string | null;
   avatarUrl: string | null;
   themePreference: string;
+  fontPreference: string;
 }) {
   return {
     id: user.id,
@@ -20,6 +21,7 @@ function toPublicUser(user: {
     displayName: user.displayName,
     avatarUrl: user.avatarUrl,
     themePreference: user.themePreference,
+    fontPreference: user.fontPreference,
   };
 }
 

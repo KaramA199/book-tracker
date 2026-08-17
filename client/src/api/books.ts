@@ -5,6 +5,10 @@ export function searchBooks(q: string): Promise<OpenLibraryResult[]> {
   return apiFetch<OpenLibraryResult[]>(`/api/books/search?q=${encodeURIComponent(q)}`);
 }
 
+export function getTrendingBooks(): Promise<OpenLibraryResult[]> {
+  return apiFetch<OpenLibraryResult[]>("/api/books/trending");
+}
+
 export function listLibrary(shelf?: ShelfStatus): Promise<BookEntry[]> {
   const query = shelf ? `?shelf=${shelf}` : "";
   return apiFetch<BookEntry[]>(`/api/books${query}`);

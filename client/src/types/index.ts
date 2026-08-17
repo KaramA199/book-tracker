@@ -7,6 +7,7 @@ export interface User {
   displayName: string | null;
   avatarUrl: string | null;
   themePreference: string;
+  fontPreference: string;
   createdAt?: string;
 }
 

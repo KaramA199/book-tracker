@@ -6,6 +6,7 @@ import { AppError } from "../middleware/error.middleware";
 import { publicUploadUrl } from "../middleware/upload.middleware";
 
 const MAX_THEME_LENGTH = 20;
+const MAX_FONT_LENGTH = 30;
 const MAX_DISPLAY_NAME_LENGTH = 100;
 
 function toPublicUser(user: {
@@ -14,6 +15,7 @@ function toPublicUser(user: {
   displayName: string | null;
   avatarUrl: string | null;
   themePreference: string;
+  fontPreference: string;
   createdAt: Date;
 }) {
   return {
@@ -22,6 +24,7 @@ function toPublicUser(user: {
     displayName: user.displayName,
     avatarUrl: user.avatarUrl,
     themePreference: user.themePreference,
+    fontPreference: user.fontPreference,
     createdAt: user.createdAt,
   };
 }
@@ -32,9 +35,10 @@ export async function getMe(req: Request, res: Response): Promise<void> {
 }
 
 export async function updateMe(req: Request, res: Response): Promise<void> {
-  const { displayName, themePreference } = req.body as {
+  const { displayName, themePreference, fontPreference } = req.body as {
     displayName?: string;
     themePreference?: string;
+    fontPreference?: string;
   };
 
   if (displayName !== undefined && displayName.length > MAX_DISPLAY_NAME_LENGTH) {
@@ -43,12 +47,16 @@ export async function updateMe(req: Request, res: Response): Promise<void> {
   if (themePreference !== undefined && (themePreference.trim().length === 0 || themePreference.length > MAX_THEME_LENGTH)) {
     throw new AppError(400, `Theme preference must be 1-${MAX_THEME_LENGTH} characters`);
   }
+  if (fontPreference !== undefined && (fontPreference.trim().length === 0 || fontPreference.length > MAX_FONT_LENGTH)) {
+    throw new AppError(400, `Font preference must be 1-${MAX_FONT_LENGTH} characters`);
+  }
 
   const user = await prisma.user.update({
     where: { id: req.userId },
     data: {
       ...(displayName !== undefined && { displayName: displayName.trim() || null }),
       ...(themePreference !== undefined && { themePreference: themePreference.trim() }),
+      ...(fontPreference !== undefined && { fontPreference: fontPreference.trim() }),
     },
   });
 

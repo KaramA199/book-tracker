@@ -1,5 +1,6 @@
-import { useState, type FormEvent } from "react";
-import { Search as SearchIcon, PlusCircle } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import { Search as SearchIcon, Loader2, PlusCircle, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -10,28 +11,52 @@ import * as booksApi from "@/api/books";
 import { ApiError } from "@/api/client";
 import type { OpenLibraryResult, ShelfStatus } from "@/types";
 
+const SEARCH_DEBOUNCE_MS = 350;
+
 export function SearchPage() {
-  const [query, setQuery] = useState("");
+  const [searchParams] = useSearchParams();
+  const [query, setQuery] = useState(() => searchParams.get("q") ?? "");
+  const [trending, setTrending] = useState<OpenLibraryResult[]>([]);
   const [results, setResults] = useState<OpenLibraryResult[]>([]);
   const [isSearching, setIsSearching] = useState(false);
-  const [hasSearched, setHasSearched] = useState(false);
   const [addedKeys, setAddedKeys] = useState<Set<string>>(new Set());
   const [customOpen, setCustomOpen] = useState(false);
+  const requestIdRef = useRef(0);
 
-  async function handleSearch(e: FormEvent) {
-    e.preventDefault();
-    if (!query.trim()) return;
-    setIsSearching(true);
-    try {
-      const data = await booksApi.searchBooks(query.trim());
-      setResults(data);
-      setHasSearched(true);
-    } catch (err) {
-      toast.error(err instanceof ApiError ? err.message : "Search failed");
-    } finally {
+  useEffect(() => {
+    booksApi.getTrendingBooks().then(setTrending).catch(() => {
+      // Popular-books is a nice-to-have on top of search — fail quietly if it's unavailable.
+    });
+  }, []);
+
+  useEffect(() => {
+    const trimmed = query.trim();
+    if (!trimmed) {
+      setResults([]);
       setIsSearching(false);
+      return;
     }
-  }
+
+    const requestId = ++requestIdRef.current;
+    setIsSearching(true);
+    const timer = setTimeout(() => {
+      booksApi
+        .searchBooks(trimmed)
+        .then((data) => {
+          if (requestIdRef.current === requestId) setResults(data);
+        })
+        .catch((err) => {
+          if (requestIdRef.current === requestId) {
+            toast.error(err instanceof ApiError ? err.message : "Search failed");
+          }
+        })
+        .finally(() => {
+          if (requestIdRef.current === requestId) setIsSearching(false);
+        });
+    }, SEARCH_DEBOUNCE_MS);
+
+    return () => clearTimeout(timer);
+  }, [query]);
 
   async function handleAdd(result: OpenLibraryResult, shelfStatus: ShelfStatus) {
     try {
@@ -56,20 +81,25 @@ export function SearchPage() {
     }
   }
 
+  const showingTrending = query.trim().length === 0;
+  const displayed = showingTrending ? trending : results;
+
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex items-center justify-between gap-4">
-        <form onSubmit={handleSearch} className="flex flex-1 max-w-md gap-2">
+    <div className="flex flex-col gap-8">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="relative max-w-md flex-1">
+          {isSearching ? (
+            <Loader2 className="absolute top-1/2 left-3 size-4 -translate-y-1/2 animate-spin text-muted-foreground" />
+          ) : (
+            <SearchIcon className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+          )}
           <Input
             placeholder="Search by title or author…"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
+            className="pl-9"
           />
-          <Button type="submit" disabled={isSearching}>
-            <SearchIcon />
-            Search
-          </Button>
-        </form>
+        </div>
 
         <Dialog open={customOpen} onOpenChange={setCustomOpen}>
           <DialogTrigger asChild>
@@ -88,14 +118,21 @@ export function SearchPage() {
         </Dialog>
       </div>
 
-      {hasSearched && results.length === 0 && !isSearching && (
+      {showingTrending && trending.length > 0 && (
+        <div className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground">
+          <Sparkles className="size-4" />
+          Popular right now
+        </div>
+      )}
+
+      {!showingTrending && !isSearching && results.length === 0 && (
         <p className="text-sm text-muted-foreground">
-          No results for "{query}". You can add it yourself instead.
+          No results for "{query}" — try different words, or add it yourself using the button above.
         </p>
       )}
 
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
-        {results.map((result) => (
+      <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+        {displayed.map((result) => (
           <SearchResultCard
             key={result.olKey}
             result={result}

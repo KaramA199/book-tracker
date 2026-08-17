@@ -8,7 +8,7 @@ export function BookCard({ entry }: { entry: BookEntry }) {
   const cover = entry.book.covers.find((c) => c.isPrimary) ?? entry.book.covers[0];
 
   return (
-    <Link to={`/books/${entry.id}`}>
+    <Link to={`/books/${entry.id}`} viewTransition>
       <Card className="h-full gap-0 overflow-hidden p-0 transition-shadow hover:shadow-md">
         <div className="flex aspect-[2/3] items-center justify-center bg-muted">
           {cover ? (

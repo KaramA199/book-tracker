@@ -28,7 +28,7 @@ export function LoginPage() {
     setIsSubmitting(true);
     try {
       await login(email, password);
-      navigate("/library");
+      navigate("/library", { viewTransition: true });
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Something went wrong");
     } finally {
@@ -44,8 +44,8 @@ export function LoginPage() {
           <CardDescription>Welcome back to Book Tracker.</CardDescription>
         </CardHeader>
         <form onSubmit={handleSubmit}>
-          <CardContent className="flex flex-col gap-4">
-            <div className="flex flex-col gap-1.5">
+          <CardContent className="flex flex-col gap-5">
+            <div className="flex flex-col gap-2.5">
               <Label htmlFor="email">Email</Label>
               <Input
                 id="email"
@@ -56,7 +56,7 @@ export function LoginPage() {
                 onChange={(e) => setEmail(e.target.value)}
               />
             </div>
-            <div className="flex flex-col gap-1.5">
+            <div className="flex flex-col gap-2.5">
               <Label htmlFor="password">Password</Label>
               <Input
                 id="password"
@@ -69,13 +69,13 @@ export function LoginPage() {
             </div>
             {error && <p className="text-sm text-destructive">{error}</p>}
           </CardContent>
-          <CardFooter className="flex flex-col gap-3">
+          <CardFooter className="flex flex-col gap-4">
             <Button type="submit" className="w-full" disabled={isSubmitting}>
               {isSubmitting ? "Logging in…" : "Log in"}
             </Button>
             <p className="text-sm text-muted-foreground">
               No account?{" "}
-              <Link to="/signup" className="text-foreground underline underline-offset-4">
+              <Link to="/signup" viewTransition className="text-foreground underline underline-offset-4">
                 Sign up
               </Link>
             </p>

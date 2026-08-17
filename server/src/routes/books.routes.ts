@@ -3,6 +3,7 @@ import { requireAuth } from "../middleware/auth.middleware";
 import { createImageUploadMiddleware } from "../middleware/upload.middleware";
 import {
   search,
+  trending,
   listLibrary,
   addBook,
   addCustomBook,
@@ -15,8 +16,10 @@ import { asyncHandler } from "../utils/asyncHandler";
 const router = Router();
 const uploadBookCover = createImageUploadMiddleware("book-covers");
 
-// Open Library search doesn't touch a user's data — no auth required to browse.
+// Open Library search/trending don't touch a user's data — no auth required to browse.
+// Both must be registered ahead of the later "/:id" route so they aren't shadowed by it.
 router.get("/search", asyncHandler(search));
+router.get("/trending", asyncHandler(trending));
 
 router.use(requireAuth);
 

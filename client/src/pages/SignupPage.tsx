@@ -29,7 +29,7 @@ export function SignupPage() {
     setIsSubmitting(true);
     try {
       await signup(email, password, displayName.trim() || undefined);
-      navigate("/library");
+      navigate("/library", { viewTransition: true });
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Something went wrong");
     } finally {
@@ -45,8 +45,8 @@ export function SignupPage() {
           <CardDescription>Start tracking what you read.</CardDescription>
         </CardHeader>
         <form onSubmit={handleSubmit}>
-          <CardContent className="flex flex-col gap-4">
-            <div className="flex flex-col gap-1.5">
+          <CardContent className="flex flex-col gap-5">
+            <div className="flex flex-col gap-2.5">
               <Label htmlFor="displayName">Name</Label>
               <Input
                 id="displayName"
@@ -55,7 +55,7 @@ export function SignupPage() {
                 onChange={(e) => setDisplayName(e.target.value)}
               />
             </div>
-            <div className="flex flex-col gap-1.5">
+            <div className="flex flex-col gap-2.5">
               <Label htmlFor="email">Email</Label>
               <Input
                 id="email"
@@ -66,7 +66,7 @@ export function SignupPage() {
                 onChange={(e) => setEmail(e.target.value)}
               />
             </div>
-            <div className="flex flex-col gap-1.5">
+            <div className="flex flex-col gap-2.5">
               <Label htmlFor="password">Password</Label>
               <Input
                 id="password"
@@ -81,13 +81,13 @@ export function SignupPage() {
             </div>
             {error && <p className="text-sm text-destructive">{error}</p>}
           </CardContent>
-          <CardFooter className="flex flex-col gap-3">
+          <CardFooter className="flex flex-col gap-4">
             <Button type="submit" className="w-full" disabled={isSubmitting}>
               {isSubmitting ? "Creating account…" : "Sign up"}
             </Button>
             <p className="text-sm text-muted-foreground">
               Already have an account?{" "}
-              <Link to="/login" className="text-foreground underline underline-offset-4">
+              <Link to="/login" viewTransition className="text-foreground underline underline-offset-4">
                 Log in
               </Link>
             </p>

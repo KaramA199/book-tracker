@@ -3,7 +3,10 @@ import { BookSource, ShelfStatus, Prisma } from "@prisma/client";
 import { prisma } from "../config/prisma";
 import { AppError } from "../middleware/error.middleware";
 import { publicUploadUrl } from "../middleware/upload.middleware";
-import { searchBooks as searchOpenLibrary } from "../services/openLibrary.service";
+import {
+  searchBooks as searchOpenLibrary,
+  getTrendingBooks,
+} from "../services/openLibrary.service";
 
 const SHELF_STATUSES = Object.values(ShelfStatus);
 
@@ -52,6 +55,11 @@ export async function search(req: Request, res: Response): Promise<void> {
     throw new AppError(400, "Query parameter 'q' is required");
   }
   const results = await searchOpenLibrary(q);
+  res.json(results);
+}
+
+export async function trending(_req: Request, res: Response): Promise<void> {
+  const results = await getTrendingBooks();
   res.json(results);
 }
 

@@ -25,15 +25,15 @@ export function Navbar() {
 
   async function handleLogout() {
     await logout();
-    navigate("/login");
+    navigate("/login", { viewTransition: true });
   }
 
   const initials = (user?.displayName || user?.email || "?").slice(0, 1).toUpperCase();
 
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur">
-      <div className="mx-auto flex h-14 max-w-5xl items-center gap-4 px-4">
-        <NavLink to="/library" className="font-semibold text-foreground">
+      <div className="mx-auto flex h-16 max-w-6xl items-center gap-5 px-6">
+        <NavLink to="/library" viewTransition className="font-semibold text-foreground">
           Book Tracker
         </NavLink>
 
@@ -42,6 +42,7 @@ export function Navbar() {
             <NavLink
               key={to}
               to={to}
+              viewTransition
               className={({ isActive }) =>
                 cn(
                   "flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
@@ -67,7 +68,9 @@ export function Navbar() {
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            <DropdownMenuItem onSelect={() => navigate("/profile")}>Profile</DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => navigate("/profile", { viewTransition: true })}>
+              Profile
+            </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem variant="destructive" onSelect={handleLogout}>
               Log out

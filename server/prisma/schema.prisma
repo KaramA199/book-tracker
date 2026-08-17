@@ -14,6 +14,7 @@ model User {
   displayName     String?    @map("display_name") @db.VarChar(100)
   avatarUrl       String?    @map("avatar_url") @db.VarChar(500)
   themePreference String     @default("system") @map("theme_preference") @db.VarChar(20)
+  fontPreference  String     @default("geist") @map("font_preference") @db.VarChar(30)
   createdAt       DateTime   @default(now()) @map("created_at")
   updatedAt       DateTime   @updatedAt @map("updated_at")
   userBooks       UserBook[]

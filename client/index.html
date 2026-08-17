@@ -16,6 +16,9 @@
                 ? "dark"
                 : "light";
           document.documentElement.setAttribute("data-theme", resolved);
+
+          var font = localStorage.getItem("book-tracker-font");
+          document.documentElement.setAttribute("data-font", font || "geist");
         } catch (e) {}
       })();
     </script>

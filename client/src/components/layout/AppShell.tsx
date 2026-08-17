@@ -5,7 +5,7 @@ export function AppShell() {
   return (
     <div className="min-h-svh bg-background text-foreground">
       <Navbar />
-      <main className="mx-auto max-w-5xl px-4 py-6">
+      <main className="mx-auto max-w-6xl px-6 py-10">
         <Outlet />
       </main>
     </div>

@@ -43,7 +43,7 @@ export function BookDetailPage() {
       })
       .catch((err) => {
         toast.error(err instanceof ApiError ? err.message : "Couldn't load that book");
-        navigate("/library");
+        navigate("/library", { viewTransition: true });
       })
       .finally(() => setIsLoading(false));
   }, [id, navigate]);
@@ -63,7 +63,7 @@ export function BookDetailPage() {
     try {
       await booksApi.deleteEntry(entry.id);
       toast.success("Removed from your library");
-      navigate("/library");
+      navigate("/library", { viewTransition: true });
     } catch (err) {
       toast.error(err instanceof ApiError ? err.message : "Couldn't delete that book");
       setDeleteOpen(false);
@@ -77,25 +77,30 @@ export function BookDetailPage() {
   if (!entry) return null;
 
   return (
-    <div className="flex flex-col gap-6">
-      <Button variant="ghost" size="sm" className="w-fit" onClick={() => navigate("/library")}>
+    <div className="flex flex-col gap-8">
+      <Button
+        variant="ghost"
+        size="sm"
+        className="w-fit"
+        onClick={() => navigate("/library", { viewTransition: true })}
+      >
         <ArrowLeft />
         Back to library
       </Button>
 
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-[220px_1fr]">
+      <div className="grid grid-cols-1 gap-8 md:grid-cols-[240px_1fr]">
         <CoverGallery covers={entry.book.covers} title={entry.book.title} />
 
-        <div className="flex flex-col gap-5">
+        <div className="flex flex-col gap-6">
           <div>
-            <h1 className="text-xl font-semibold text-foreground">{entry.book.title}</h1>
+            <h1 className="text-2xl font-semibold text-foreground">{entry.book.title}</h1>
             {entry.book.author && <p className="text-muted-foreground">{entry.book.author}</p>}
             <p className="text-sm text-muted-foreground">
               {[entry.book.publishYear, entry.book.genre].filter(Boolean).join(" · ")}
             </p>
           </div>
 
-          <div className="flex flex-col gap-1.5">
+          <div className="flex flex-col gap-2.5">
             <Label>Shelf status</Label>
             <Select
               value={entry.shelfStatus}
@@ -114,12 +119,12 @@ export function BookDetailPage() {
             </Select>
           </div>
 
-          <div className="flex flex-col gap-1.5">
+          <div className="flex flex-col gap-2.5">
             <Label>Rating</Label>
             <RatingStars value={entry.rating} onChange={(rating) => save({ rating })} />
           </div>
 
-          <div className="flex flex-col gap-1.5">
+          <div className="flex flex-col gap-2.5">
             <Label htmlFor="notes">Notes</Label>
             <Textarea
               id="notes"
@@ -132,14 +137,14 @@ export function BookDetailPage() {
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
-            <div className="flex flex-col gap-1.5">
+          <div className="grid grid-cols-2 gap-5">
+            <div className="flex flex-col gap-2.5">
               <Label>Date added</Label>
               <p className="text-sm text-muted-foreground">
                 {new Date(entry.dateAdded).toLocaleDateString()}
               </p>
             </div>
-            <div className="flex flex-col gap-1.5">
+            <div className="flex flex-col gap-2.5">
               <Label htmlFor="dateFinished">Date finished</Label>
               <Input
                 id="dateFinished"
