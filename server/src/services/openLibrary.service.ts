@@ -1,0 +1,47 @@
+const SEARCH_URL = "https://openlibrary.org/search.json";
+const COVER_BASE_URL = "https://covers.openlibrary.org/b/id";
+
+export interface OpenLibrarySearchResult {
+  olKey: string;
+  title: string;
+  author: string | null;
+  coverUrl: string | null;
+  publishYear: number | null;
+  genre: string | null;
+}
+
+interface OpenLibraryDoc {
+  key: string;
+  title: string;
+  author_name?: string[];
+  cover_i?: number;
+  first_publish_year?: number;
+  subject?: string[];
+}
+
+interface OpenLibrarySearchResponse {
+  docs: OpenLibraryDoc[];
+}
+
+export async function searchBooks(query: string, limit = 20): Promise<OpenLibrarySearchResult[]> {
+  const url = new URL(SEARCH_URL);
+  url.searchParams.set("q", query);
+  url.searchParams.set("fields", "key,title,author_name,cover_i,first_publish_year,subject");
+  url.searchParams.set("limit", String(limit));
+
+  const response = await fetch(url);
+  if (!response.ok) {
+    throw new Error(`Open Library search failed with status ${response.status}`);
+  }
+
+  const data = (await response.json()) as OpenLibrarySearchResponse;
+
+  return data.docs.map((doc) => ({
+    olKey: doc.key,
+    title: doc.title,
+    author: doc.author_name?.join(", ") ?? null,
+    coverUrl: doc.cover_i ? `${COVER_BASE_URL}/${doc.cover_i}-M.jpg` : null,
+    publishYear: doc.first_publish_year ?? null,
+    genre: doc.subject?.[0] ?? null,
+  }));
+}

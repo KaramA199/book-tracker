@@ -1,0 +1,96 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id              Int        @id @default(autoincrement())
+  email           String     @unique @db.VarChar(255)
+  passwordHash    String     @map("password_hash") @db.VarChar(255)
+  displayName     String?    @map("display_name") @db.VarChar(100)
+  avatarUrl       String?    @map("avatar_url") @db.VarChar(500)
+  themePreference String     @default("system") @map("theme_preference") @db.VarChar(20)
+  createdAt       DateTime   @default(now()) @map("created_at")
+  updatedAt       DateTime   @updatedAt @map("updated_at")
+  userBooks       UserBook[]
+  ownedBooks      Book[]     @relation("CustomBookOwner")
+
+  @@map("users")
+}
+
+enum BookSource {
+  OPEN_LIBRARY @map("open_library")
+  CUSTOM       @map("custom")
+}
+
+// Local cache of book metadata. For source=OPEN_LIBRARY, pulled from Open Library at the moment
+// a user adds it (avoids re-fetching, gives user_books a stable FK target) and shared/reused
+// across all users. For source=CUSTOM, hand-created by ownerId when their search came up empty —
+// visible only to that user (every query path to Book goes through a user-scoped user_books join,
+// so custom rows never surface to anyone else).
+model Book {
+  id          Int         @id @default(autoincrement())
+  source      BookSource  @default(OPEN_LIBRARY)
+  olKey       String?     @unique @map("ol_key") @db.VarChar(50)
+  ownerId     Int?        @map("owner_id")
+  title       String      @db.VarChar(500)
+  author      String?     @db.VarChar(500)
+  publishYear Int?        @map("publish_year") @db.SmallInt
+  genre       String?     @db.VarChar(255)
+  createdAt   DateTime    @default(now()) @map("created_at")
+
+  owner     User?       @relation("CustomBookOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  covers    BookCover[]
+  userBooks UserBook[]
+
+  @@map("books")
+}
+
+// A book can have more than one cover (different editions, or alternates) so the frontend can
+// show a gallery instead of one flat image. For CUSTOM books this holds the user's uploaded
+// thumbnail (served from uploads/book-covers/, same local-storage convention as avatars).
+model BookCover {
+  id        Int      @id @default(autoincrement())
+  bookId    Int      @map("book_id")
+  url       String   @db.VarChar(500)
+  isPrimary Boolean  @default(false) @map("is_primary")
+  sortOrder Int      @default(0) @map("sort_order")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  book Book @relation(fields: [bookId], references: [id], onDelete: Cascade)
+
+  @@index([bookId])
+  @@map("book_covers")
+}
+
+enum ShelfStatus {
+  WANT_TO_READ @map("want_to_read")
+  READING      @map("reading")
+  FINISHED     @map("finished")
+}
+
+// One row per (user, book): the user's personal library entry.
+model UserBook {
+  id           Int         @id @default(autoincrement())
+  userId       Int         @map("user_id")
+  bookId       Int         @map("book_id")
+  shelfStatus  ShelfStatus @default(WANT_TO_READ) @map("shelf_status")
+  rating       Int?        @db.TinyInt
+  notes        String?     @db.Text
+  dateAdded    DateTime    @default(now()) @map("date_added") @db.Date
+  dateFinished DateTime?   @map("date_finished") @db.Date
+  createdAt    DateTime    @default(now()) @map("created_at")
+  updatedAt    DateTime    @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  book Book @relation(fields: [bookId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, bookId])
+  @@index([userId, shelfStatus])
+  @@index([userId, dateFinished])
+  @@map("user_books")
+}

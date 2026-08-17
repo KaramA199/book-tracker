@@ -10,9 +10,14 @@ build/
 .env.local
 .env.*.local
 
-# Local file storage (user uploads — runtime data, not source)
-server/uploads/*
-!server/uploads/**/.gitkeep
+# Local file storage (user uploads — runtime data, not source).
+# Ignoring "kind/*" (not "kind/") keeps the directory itself trackable so the
+# .gitkeep negation below actually applies — a parent dir excluded outright
+# would hide files inside it from negation patterns entirely.
+server/uploads/avatars/*
+!server/uploads/avatars/.gitkeep
+server/uploads/book-covers/*
+!server/uploads/book-covers/.gitkeep
 
 # Prisma
 server/prisma/*.db

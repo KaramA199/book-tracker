@@ -1,0 +1,16 @@
+{
+  "name": "book-tracker",
+  "private": true,
+  "version": "1.0.0",
+  "workspaces": [
+    "client",
+    "server"
+  ],
+  "scripts": {
+    "dev:server": "npm run dev --workspace=server",
+    "build:server": "npm run build --workspace=server"
+  },
+  "overrides": {
+    "deepmerge-ts": "^8.0.1"
+  }
+}
