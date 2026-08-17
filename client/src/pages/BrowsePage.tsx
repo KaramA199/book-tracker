@@ -21,6 +21,7 @@ export function BrowsePage() {
   const [searchParams] = useSearchParams();
   const [query, setQuery] = useState(() => searchParams.get("q") ?? "");
   const [trending, setTrending] = useState<OpenLibraryResult[]>([]);
+  const [isTrendingLoading, setIsTrendingLoading] = useState(true);
   const [results, setResults] = useState<OpenLibraryResult[]>([]);
   const [isSearching, setIsSearching] = useState(false);
   const [addedKeys, setAddedKeys] = useState<Set<string>>(new Set());
@@ -31,9 +32,13 @@ export function BrowsePage() {
   const requestIdRef = useRef(0);
 
   useEffect(() => {
-    booksApi.getTrendingBooks().then(setTrending).catch(() => {
-      // Popular-books is a nice-to-have on top of search — fail quietly if it's unavailable.
-    });
+    booksApi
+      .getTrendingBooks()
+      .then(setTrending)
+      .catch(() => {
+        // Popular-books is a nice-to-have on top of search — fail quietly if it's unavailable.
+      })
+      .finally(() => setIsTrendingLoading(false));
   }, []);
 
   useEffect(() => {
@@ -200,7 +205,11 @@ export function BrowsePage() {
         </Dialog>
       </div>
 
-      {showingTrending && trending.length > 0 && (
+      {showingTrending && isTrendingLoading && (
+        <p className="text-sm text-muted-foreground">Loading…</p>
+      )}
+
+      {showingTrending && !isTrendingLoading && trending.length > 0 && (
         <div className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground">
           <Sparkles className="size-4" />
           Popular right now

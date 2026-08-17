@@ -197,10 +197,16 @@
   animation: card-enter 380ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
 
-/* Looping conic-gradient light that travels around the element's border ring on hover.
-   The gradient fills the whole pseudo-element, then a mask (content-box XOR border-box)
-   cuts a hole out of the middle, leaving only a thin ring — without the mask, the wedge
-   is visible across the entire shape and reads as a diagonal streak, not a border. */
+/* Looping conic-gradient light that travels around the element's border ring on hover, using
+   the two-layer background technique: an inner layer clipped to padding-box (so it stops at
+   the inside edge of the border) paints the element's real fill color, and an outer layer
+   clipped to border-box (so it extends under the border) paints the conic-gradient sweep —
+   the inner layer covers the gradient everywhere except the border's own width, leaving only
+   a ring visible. This is self-contained on one element (no mask-composite, no dependency on
+   z-index/paint-order tricks), which matters here since a previous mask-based attempt didn't
+   render correctly and couldn't be visually re-checked in this environment.
+   Coupled to --primary as the fill color, since its one use (the "Add to library" button) is
+   always that color — if reused on a differently-colored element, update the fill layer. */
 @keyframes spin-border {
   to {
     transform: rotate(360deg);
@@ -209,7 +215,6 @@
 
 .glow-border {
   position: relative;
-  isolation: isolate;
 }
 
 .glow-border::before {
@@ -217,14 +222,12 @@
   position: absolute;
   inset: -2px;
   border-radius: inherit;
-  z-index: -1;
-  padding: 2px;
-  background: conic-gradient(from 0deg, transparent, var(--ring), transparent 30%);
-  -webkit-mask:
-    linear-gradient(#fff 0 0) content-box,
-    linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
+  border: 2px solid transparent;
+  background-image:
+    linear-gradient(var(--primary), var(--primary)),
+    conic-gradient(from 0deg, transparent, var(--ring), transparent 30%);
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
   opacity: 0;
   animation: spin-border 1.6s linear infinite;
   animation-play-state: paused;

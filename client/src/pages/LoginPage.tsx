@@ -37,7 +37,7 @@ export function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-svh items-center justify-center bg-background p-4 animate-page-enter">
+    <div className="flex min-h-svh items-center justify-center p-4 animate-page-enter">
       <Card className="w-full max-w-sm">
         <CardHeader>
           <CardTitle>Log in</CardTitle>
