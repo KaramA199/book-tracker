@@ -81,7 +81,7 @@ model UserBook {
   shelfStatus  ShelfStatus @default(WANT_TO_READ) @map("shelf_status")
   rating       Int?        @db.TinyInt
   notes        String?     @db.Text
-  dateAdded    DateTime    @default(now()) @map("date_added") @db.Date
+  dateAdded    DateTime    @map("date_added") @db.Date
   dateFinished DateTime?   @map("date_finished") @db.Date
   createdAt    DateTime    @default(now()) @map("created_at")
   updatedAt    DateTime    @updatedAt @map("updated_at")

@@ -114,6 +114,7 @@ export async function addBook(req: Request, res: Response): Promise<void> {
       userId: req.userId!,
       bookId: book.id,
       shelfStatus: shelfStatus ? (shelfStatus as ShelfStatus) : ShelfStatus.WANT_TO_READ,
+      dateAdded: new Date(),
     },
     include: { book: { include: { covers: true } } },
   });
@@ -142,7 +143,7 @@ export async function addCustomBook(req: Request, res: Response): Promise<void> 
   });
 
   const entry = await prisma.userBook.create({
-    data: { userId: req.userId!, bookId: book.id },
+    data: { userId: req.userId!, bookId: book.id, dateAdded: new Date() },
     include: { book: { include: { covers: true } } },
   });
 
