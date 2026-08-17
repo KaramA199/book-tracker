@@ -44,17 +44,40 @@ export function SearchResultCard({ result, added, onAdd, index = 0 }: SearchResu
           {result.publishYear && <p className="text-xs text-muted-foreground">{result.publishYear}</p>}
         </div>
         <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button
-              size="sm"
-              variant={added ? "secondary" : "default"}
-              disabled={added}
-              className={cn("w-full", !added && "glow-border")}
-            >
-              <Plus />
-              {added ? "Added" : "Add to library"}
-            </Button>
-          </DropdownMenuTrigger>
+          <div className="group/glow relative">
+            <DropdownMenuTrigger asChild>
+              <Button
+                size="sm"
+                variant={added ? "secondary" : "default"}
+                disabled={added}
+                className="w-full"
+              >
+                <Plus />
+                {added ? "Added" : "Add to library"}
+              </Button>
+            </DropdownMenuTrigger>
+            {!added && (
+              <svg
+                className="pointer-events-none absolute inset-0 size-full overflow-visible opacity-0 transition-opacity duration-300 group-hover/glow:opacity-100"
+                aria-hidden="true"
+              >
+                <rect
+                  x="0"
+                  y="0"
+                  width="100%"
+                  height="100%"
+                  rx="10"
+                  ry="10"
+                  fill="none"
+                  stroke="var(--ring)"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeDasharray="26 140"
+                  className="animate-border-trace"
+                />
+              </svg>
+            )}
+          </div>
           <DropdownMenuContent align="start">
             {SHELF_STATUSES.map((status) => (
               <DropdownMenuItem key={status} onSelect={() => onAdd(status)}>

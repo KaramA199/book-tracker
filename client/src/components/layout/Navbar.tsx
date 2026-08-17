@@ -31,7 +31,13 @@ export function Navbar() {
   const initials = (user?.displayName || user?.email || "?").slice(0, 1).toUpperCase();
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur">
+    <header
+      className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur"
+      style={{
+        backgroundImage:
+          "linear-gradient(190deg, transparent, color-mix(in oklch, var(--primary), transparent 90%))",
+      }}
+    >
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-5 px-6">
         <NavLink to="/library" className="font-semibold text-foreground">
           Book Tracker
