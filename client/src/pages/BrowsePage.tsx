@@ -17,6 +17,33 @@ const SEARCH_DEBOUNCE_MS = 350;
 const PAGE_SIZE = 25;
 const ALL = "ALL";
 
+const HIDDEN_GENRE_KEYWORDS = [
+  // sexual content
+  "sex", "erotic", "porn", "nud",
+  // religious / anti-religious
+  "religio", "christian", "bible", "biblical", "islam", "muslim", "quran", "koran",
+  "judaism", "jewish", "buddhis", "hindu", "atheis", "theolog", "spiritual",
+  "prayer", "church", "catholic", "protestant", "sikh", "clergy", "sermon", "scripture",
+];
+
+// One-off niche/annoying tags that don't fit a keyword pattern — add more as you spot them
+const HIDDEN_GENRES_EXACT = new Set<string>([
+  "series:Harry_Potter",
+  "Etiquette for men",
+  "Rich people",
+  "LGBTQ novels",
+]);
+
+function isHiddenGenre(genre: string): boolean {
+  if (HIDDEN_GENRES_EXACT.has(genre)) return true;
+  const lower = genre.toLowerCase();
+  if (HIDDEN_GENRE_KEYWORDS.some((kw) => lower.includes(kw))) return true;
+  // Overly-specific catalog headings tend to be long or compound (e.g. "BUSINESS & ECONOMICS /
+  // Organizational Behavior") — this catches most "weird niche" noise without listing it by name
+  if (genre.length > 30 || genre.includes("/") || genre.includes(":")) return true;
+  return false;
+}
+
 export function BrowsePage() {
   const [searchParams] = useSearchParams();
   const [query, setQuery] = useState(() => searchParams.get("q") ?? "");
@@ -81,7 +108,7 @@ export function BrowsePage() {
 
   const availableGenres = useMemo(() => {
     const genres = new Set<string>();
-    for (const r of allResults) if (r.genre) genres.add(r.genre);
+    for (const r of allResults) if (r.genre && !isHiddenGenre(r.genre)) genres.add(r.genre);
     return [...genres].sort();
   }, [allResults]);
 
