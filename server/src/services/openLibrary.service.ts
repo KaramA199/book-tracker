@@ -57,6 +57,7 @@ export async function searchBooks(query: string, limit = 100): Promise<OpenLibra
 
 export async function getTrendingBooks(limit = 100): Promise<OpenLibrarySearchResult[]> {
   const url = new URL(TRENDING_URL);
+  url.searchParams.set("fields", "key,title,author_name,cover_i,first_publish_year,subject");
   url.searchParams.set("limit", String(limit));
 
   const response = await fetch(url);
