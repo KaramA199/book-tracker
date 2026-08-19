@@ -23,7 +23,7 @@ const HIDDEN_GENRE_KEYWORDS = [
   // religious / anti-religious
   "religio", "christian", "bible", "biblical", "islam", "muslim", "quran", "koran",
   "judaism", "jewish", "buddhis", "hindu", "atheis", "theolog", "spiritual",
-  "prayer", "church", "catholic", "protestant", "sikh", "clergy", "sermon", "scripture",
+  "prayer", "church", "catholic", "protestant", "sikh", "clergy", "sermon", "scripture", "erotic", "succubus"
 ];
 
 // One-off niche/annoying tags that don't fit a keyword pattern — add more as you spot them

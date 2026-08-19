@@ -72,7 +72,7 @@ export function SearchResultCard({ result, added, onAdd, index = 0 }: SearchResu
                   stroke="var(--ring)"
                   strokeWidth="2"
                   strokeLinecap="round"
-                  strokeDasharray="26 140"
+                  strokeDasharray="100 500"
                   className="animate-border-trace"
                 />
               </svg>
