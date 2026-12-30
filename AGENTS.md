@@ -18,9 +18,9 @@ design across phones and desktops. Include public account flows and an isolated 
   is missing. Get approval before deciding unresolved product questions, changing
   architecture, adding dependencies or making major upgrades. Leave cross-device
   removal, visual and sound design, and hosting and email providers open until settled.
-- Before the first feature work, propose shared TypeScript, naming, file organization,
-  import, formatting and lint rules for approval. Follow the agreed rules thereafter.
-  Until then, match nearby conventions. Avoid unrelated formatting changes.
+- Follow the [shared code style](docs/code-style.md) for both workspaces. Avoid
+  unrelated formatting changes. Complete the dedicated lint cleanup before merging
+  features. Both workspaces must pass lint with zero warnings.
 
 ## Protect data and privacy
 
