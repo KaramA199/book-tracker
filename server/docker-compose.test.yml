@@ -1,0 +1,20 @@
+# Disposable MySQL for the server tests. Its data lives in memory and is gone after `down`.
+# The password only protects this throwaway container, which listens on localhost.
+name: book-tracker-test
+
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: book_tracker_test
+      MYSQL_DATABASE: book_tracker_test
+    ports:
+      - "127.0.0.1:3307:3306"
+    tmpfs:
+      - /var/lib/mysql
+    healthcheck:
+      # Ping over TCP: during first start MySQL only listens on its socket.
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-pbook_tracker_test"]
+      interval: 2s
+      timeout: 5s
+      retries: 60

@@ -2,10 +2,9 @@ import fs from "node:fs";
 import path from "node:path";
 import multer from "multer";
 import { v4 as uuidv4 } from "uuid";
+import { env } from "../config/env";
 
 export type UploadKind = "avatars" | "book-covers";
-
-const UPLOADS_ROOT = path.join(__dirname, "../../uploads");
 
 const ALLOWED_MIME_TYPES: Record<string, string> = {
   "image/jpeg": ".jpg",
@@ -17,8 +16,8 @@ const MAX_FILE_SIZE_BYTES = 2 * 1024 * 1024; // 2MB
 
 // Same convention every upload "kind" follows — uploads/<kind>/, random filename, image-only,
 // size-capped. v2's PDF uploads reuse this with their own kind/filter/size cap.
-export function createImageUploadMiddleware(kind: UploadKind) {
-  const destination = path.join(UPLOADS_ROOT, kind);
+export function createImageUploadMiddleware(kind: UploadKind): multer.Multer {
+  const destination = path.join(env.uploadsDir, kind);
   fs.mkdirSync(destination, { recursive: true });
 
   const storage = multer.diskStorage({
@@ -44,4 +43,9 @@ export function createImageUploadMiddleware(kind: UploadKind) {
 
 export function publicUploadUrl(kind: UploadKind, filename: string): string {
   return `/uploads/${kind}/${filename}`;
+}
+
+export function uploadedFilePath(publicUrl: string): string {
+  const relativePath = publicUrl.replace(/^\/uploads\//, "");
+  return path.join(env.uploadsDir, relativePath);
 }

@@ -1,6 +1,9 @@
+import path from "node:path";
 import dotenv from "dotenv";
 
 dotenv.config();
+
+const DEFAULT_UPLOADS_DIR = path.join(__dirname, "../../uploads");
 
 function required(name: string): string {
   const value = process.env[name];
@@ -16,4 +19,5 @@ export const env = {
   jwtSecret: required("JWT_SECRET"),
   jwtExpiresIn: process.env.JWT_EXPIRES_IN ?? "7d",
   clientOrigin: process.env.CLIENT_ORIGIN ?? "http://localhost:5173",
+  uploadsDir: path.resolve(process.env.UPLOADS_DIR || DEFAULT_UPLOADS_DIR),
 };

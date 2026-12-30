@@ -1,4 +1,3 @@
-import path from "node:path";
 import express from "express";
 import cors from "cors";
 import { env } from "./config/env";
@@ -12,7 +11,7 @@ export const app = express();
 
 app.use(cors({ origin: env.clientOrigin }));
 app.use(express.json());
-app.use("/uploads", express.static(path.join(__dirname, "../uploads")));
+app.use("/uploads", express.static(env.uploadsDir));
 
 app.get("/api/health", (_req, res) => {
   res.json({ status: "ok" });

@@ -1,9 +1,8 @@
 import fs from "node:fs";
-import path from "node:path";
 import type { Request, Response } from "express";
 import { prisma } from "../config/prisma";
 import { AppError } from "../middleware/error.middleware";
-import { publicUploadUrl } from "../middleware/upload.middleware";
+import { publicUploadUrl, uploadedFilePath } from "../middleware/upload.middleware";
 
 const MAX_THEME_LENGTH = 20;
 const MAX_FONT_LENGTH = 30;
@@ -76,8 +75,7 @@ export async function uploadAvatar(req: Request, res: Response): Promise<void> {
   });
 
   if (previous.avatarUrl) {
-    const previousPath = path.join(__dirname, "../..", previous.avatarUrl);
-    fs.unlink(previousPath, () => {});
+    fs.unlink(uploadedFilePath(previous.avatarUrl), () => {});
   }
 
   res.json(toPublicUser(user));

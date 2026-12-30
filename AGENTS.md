@@ -97,9 +97,14 @@ Tailwind and shadcn. The Express 4 TypeScript API currently uses Prisma 6 and My
 | `npm run build:client` | Type-check and build the client |
 | `npm run build:server` | Compile the server |
 | `npm run lint --workspace=client` | Run Oxlint on the client |
+| `npm run typecheck --workspace=server` | Type-check the server and its tests |
+| `npm run test:db:up --workspace=server` | Start the disposable test database in Docker |
+| `npm test` | Run the API tests against it |
+| `npm run test:db:down --workspace=server` | Remove the test database |
 
-The v1 baseline has no automated tests or CI. Check current scripts before running
-tests. Update this guide when the workflow changes.
+CI runs type checks, builds, client lint and the API tests on every pull request.
+Tests only accept a database whose name ends in `_test`. Set `TEST_DATABASE_URL` to
+use a server other than the disposable one. Update this guide when the workflow changes.
 
 ## Deliver each task
 
